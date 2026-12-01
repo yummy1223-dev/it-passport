@@ -64,6 +64,8 @@
 </header>
 
 <div class="filters">
+  <select id="lvSel" aria-label="難易度"></select>
+  <select id="kindSel" aria-label="出典"></select>
   <select id="catSel" aria-label="分野"></select>
   <select id="subSel" aria-label="中分類"></select>
   <select id="fmtSel" aria-label="形式"></select>
@@ -193,6 +195,11 @@ async function load() {
 function start(qs) {
   all = qs;
   try { rec = JSON.parse(safeGet(REC_KEY) || '{}'); } catch (e) { rec = {}; }
+  const lvs = [...new Set(all.map((x) => x.lv))].filter((n) => n > 0).sort((a, b) => a - b);
+  $('lvSel').innerHTML = '<option value="all">すべての難易度</option>' +
+    lvs.map((n) => '<option value="' + n + '">難易度' + n + (LV_LABEL[n] ? '（' + LV_LABEL[n] + '）' : '') + '</option>').join('');
+  const kinds = ['過去問', 'オリジナル'].filter((k) => all.some((x) => srcKind(x) === k));
+  $('kindSel').innerHTML = '<option value="all">過去問＋オリジナル</option>' + kinds.map((k) => '<option value="' + k + '">' + k + 'のみ</option>').join('');
   const cats = ['ストラテジ', 'マネジメント', 'テクノロジ'].filter((c) => all.some((x) => x.cat === c));
   all.forEach((x) => { if (!cats.includes(x.cat)) cats.push(x.cat); });
   $('catSel').innerHTML = '<option value="all">すべての分野</option>' + cats.map((s) => '<option value="' + esc(s) + '">' + esc(s) + '系</option>').join('');
@@ -201,6 +208,9 @@ function start(qs) {
   $('fmtSel').innerHTML = '<option value="all">すべての形式</option>' + fmts.map((s) => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('');
   rebuild();
 }
+
+// 出典に「公開問題」「過去問」を含むものを過去問、それ以外をオリジナルとして扱う
+function srcKind(x) { return /公開問題|過去問/.test(x.src || '') ? '過去問' : 'オリジナル'; }
 
 function fillSub() {
   const c = $('catSel').value;
@@ -216,8 +226,8 @@ function getOrder(it) {
 }
 
 function rebuild() {
-  const c = $('catSel').value, sb = $('subSel').value, f = $('fmtSel').value;
-  list = all.filter((x) => (c === 'all' || x.cat === c) && (sb === 'all' || x.sub === sb) && (f === 'all' || x.fmt === f) && (!onlyNg || rec[x.id] === 'ng'));
+  const lv = $('lvSel').value, kd = $('kindSel').value, c = $('catSel').value, sb = $('subSel').value, f = $('fmtSel').value;
+  list = all.filter((x) => (lv === 'all' || x.lv === parseInt(lv, 10)) && (kd === 'all' || srcKind(x) === kd) && (c === 'all' || x.cat === c) && (sb === 'all' || x.sub === sb) && (f === 'all' || x.fmt === f) && (!onlyNg || rec[x.id] === 'ng'));
   if (shuffleOn) shuffleArr(list);
   idx = 0; ans = {}; orders = {};
   // 順番どおり（シャッフルなし・間違いのみでもない）のときは、まだ解いていない最初の問題から再開する
@@ -320,6 +330,8 @@ $('nextBtn').addEventListener('click', () => { idx++; render(); });
 $('prevBtn').addEventListener('click', () => { if (idx > 0) { idx--; render(); } });
 $('catSel').addEventListener('change', () => { fillSub(); rebuild(); });
 $('subSel').addEventListener('change', rebuild);
+$('lvSel').addEventListener('change', rebuild);
+$('kindSel').addEventListener('change', rebuild);
 $('fmtSel').addEventListener('change', rebuild);
 $('ngBtn').addEventListener('click', () => { onlyNg = !onlyNg; $('ngBtn').classList.toggle('on', onlyNg); rebuild(); });
 $('shufBtn').addEventListener('click', () => { shuffleOn = !shuffleOn; $('shufBtn').classList.toggle('on', shuffleOn); rebuild(); });
