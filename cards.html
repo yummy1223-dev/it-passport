@@ -67,7 +67,7 @@
 <script>
 async function fetchRetry(u){let e;for(let i=0;i<3;i++){try{return await fetch(u);}catch(x){e=x;await new Promise(r=>setTimeout(r,800));}}throw e;}
 // ★ カード用シートを「ウェブに公開」したCSVのURLをここに貼る（空なら cards.csv を読む）
-const CARDS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5gx2XjC5zGKtVmCc2NhH_jMS2jgjXJRSEbGW8b6rCBveFqfYGUsrcadKnzVxd-8ghiTlZBWhCnwZ3/pub?gid=1287137121const CARDS_CSV_URL = '';single=trueconst CARDS_CSV_URL = '';output=csv';
+const CARDS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5gx2XjC5zGKtVmCc2NhH_jMS2jgjXJRSEbGW8b6rCBveFqfYGUsrcadKnzVxd-8ghiTlZBWhCnwZ3/pub?gid=1287137121&single=true&output=csv';
 const LOCAL_CSV = 'cards.csv';
 const CACHE_KEY = 'itp_cards_csv_cache_v1';
 const REC_KEY = 'itp_cards_records_v1';

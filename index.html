@@ -84,7 +84,7 @@
 <script>
 async function fetchRetry(u){let e;for(let i=0;i<3;i++){try{return await fetch(u);}catch(x){e=x;await new Promise(r=>setTimeout(r,800));}}throw e;}
 // ★ スプレッドシートを「ウェブに公開」したCSVのURLをここに貼る（空なら questions.csv を読む）
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5gx2XjC5zGKtVmCc2NhH_jMS2jgjXJRSEbGW8b6rCBveFqfYGUsrcadKnzVxd-8ghiTlZBWhCnwZ3/pub?gid=0const SHEET_CSV_URL = '';single=trueconst SHEET_CSV_URL = '';output=csv';
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5gx2XjC5zGKtVmCc2NhH_jMS2jgjXJRSEbGW8b6rCBveFqfYGUsrcadKnzVxd-8ghiTlZBWhCnwZ3/pub?gid=0&single=true&output=csv';
 const LOCAL_CSV = 'questions.csv';
 const CACHE_KEY = 'itp_csv_cache_v1';
 const REC_KEY = 'itp_records_v1';
